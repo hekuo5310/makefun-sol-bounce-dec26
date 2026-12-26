@@ -1,17 +1,17 @@
 // Oversold Bounce — Solana 1H bar paper-trading bot.
 // Bounty: u-bryanphan-solana-1h-bar-paper-e74995a9
 //
-// Buy the washout, not the chase: RSI(14) under 32 while price is
-// still above the 50-bar EMA, so the dip is a pullback inside an
-// uptrend rather than a falling knife. Candidates rank by how
-// oversold they are; the best two get 16% and 10% of equity.
-// Leave when RSI recovers past 62, the bounce pays 8%, or the
-// dip deepens 7% below cost and admits it was a knife after all.
-// Deterministic: no clock, no randomness, no own I/O.
+// Buy the washout, don't chase it: RSI(14) below 32 with price
+// still above the 50-bar EMA, so the dip reads as a pullback in an
+// uptrend instead of a falling knife. Ranking by how oversold each
+// candidate is, the top two receive 16% and 10% of equity. Exit
+// when RSI recovers past 62, the bounce has paid 8%, or the dip
+// deepens to 7% below cost and proves it was a knife after all.
+// Deterministic: no clock, no randomness, no I/O of its own.
 import { runBars, type OrderInput } from './vendor/makefun-bars.ts';
 
 const MAX_SLIPPAGE_BPS = 700;
-const HISTORY = 120; // bars kept per symbol, plenty for every window
+const HISTORY = 120; // bars retained per symbol, enough for each window
 
 type Bars = { closes: number[]; highs: number[]; lows: number[] };
 const history = new Map<string, Bars>();
@@ -56,10 +56,10 @@ function rsi(closes: number[], period: number): number {
   return 100 - 100 / (1 + gains / losses);
 }
 
-// Turn target weights into orders. Cut symbols are sold in full;
-// the rest are trimmed or topped up toward their target. Buys are
-// sized from cash on hand only, and moves smaller than 1.2% of
-// equity are treated as dust so fees do not eat the edge.
+// Convert target weights to orders. Cut symbols sell out entirely;
+// others are trimmed or topped up toward target. Buys draw only on
+// cash in hand, and moves under 1.2% of equity count as dust, so
+// fees do not consume the edge.
 function ordersToward(
   state: any,
   targets: Map<string, number>,
