@@ -7,7 +7,7 @@
 // candidate is, the top two receive 16% and 10% of equity. Exit
 // when RSI recovers past 62, the bounce has paid 8%, or the dip
 // deepens to 7% below cost and proves it was a knife after all.
-// Deterministic: no clock, no randomness, no I/O of its own.
+// Fully deterministic: no clock, no randomness, no I/O of its own.
 import { runBars, type OrderInput } from './vendor/makefun-bars.ts';
 
 const MAX_SLIPPAGE_BPS = 700;
